@@ -1,10 +1,10 @@
 #ifndef SAGARDOENGINE_APPLICATION_H
 #define SAGARDOENGINE_APPLICATION_H
 
-#include "Scene.h"
 
-#include <glad/gl.h>
-#include "GLFW/glfw3.h"
+#include "glad/gl.h"
+#include <GLFW/glfw3.h>
+#include "Scene.h"
 #include <string>
 
 namespace SagardoEngine

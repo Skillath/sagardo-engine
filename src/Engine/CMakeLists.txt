@@ -64,14 +64,17 @@ target_compile_definitions(${ENGINE_TARGET} PRIVATE GLFW_INCLUDE_NONE)
 # Link third-parties that you actually have now
 target_link_libraries(${ENGINE_TARGET}
         PUBLIC
-        ${ECS_TARGET}
+        glm
         glad2
-        PRIVATE
-        stb_image
         flecs::flecs_static
+        PRIVATE
+        glfw
+        Jolt
+        stb_image
+        assimp
 )
 
-set_target_properties(${ENGINE_TARGET} PROPERTIES FOLDER "Engine")
+set_target_properties(${ENGINE_TARGET} PROPERTIES FOLDER "SagardoEngine")
 
 
 if(NOT GLAD_CUSTOM_OUTPUT)
@@ -84,4 +87,10 @@ else()
     set_target_properties(${ENGINE_TARGET} PROPERTIES ARCHIVE_OUTPUT_DIRECTORY_RELEASE "${GLAD_CUSTOM_OUTPUT_RELEASE}")
     set_target_properties(${ENGINE_TARGET} PROPERTIES ARCHIVE_OUTPUT_DIRECTORY_MINSIZEREL "${GLAD_CUSTOM_OUTPUT_MINSIZEREL}")
     set_target_properties(${ENGINE_TARGET} PROPERTIES ARCHIVE_OUTPUT_DIRECTORY_RELWITHDEBINFO "${GLAD_CUSTOM_OUTPUT_RELWITHDEBINFO}")
+endif()
+
+if(MSVC)
+    target_compile_options(${ENGINE_TARGET} PRIVATE /W4 /permissive-)
+else()
+    target_compile_options(${ENGINE_TARGET}  PRIVATE -Wall -Wextra -Wpedantic)
 endif()

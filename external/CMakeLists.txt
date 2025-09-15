@@ -20,7 +20,7 @@ set(ASSIMP_BUILD_TESTS OFF CACHE BOOL "" FORCE)
 set(ASSIMP_INJECT_DEBUG_POSTFIX OFF CACHE BOOL "" FORCE)
 set(ASSIMP_INSTALL OFF CACHE BOOL "" FORCE)
 set(ASSIMP_BUILD_ASSIMP_TOOLS OFF CACHE INTERNAL "" FORCE)
-set(ASSIMP_BUILD_ZLIB OFF CACHE INTERNAL "" FORCE) # we provide zlib
+set(ASSIMP_BUILD_ZLIB OFF CACHE INTERNAL "" FORCE)
 
 # Freetype (lean)
 set(FT_WITH_BROTLI   OFF CACHE BOOL "" FORCE)
@@ -69,7 +69,7 @@ FetchContent_Declare(
 FetchContent_Declare(
         assimp
         GIT_REPOSITORY https://github.com/assimp/assimp.git
-        GIT_TAG v5.4.2
+        GIT_TAG v6.0.2
         GIT_SHALLOW TRUE
         GIT_PROGRESS TRUE)
 
@@ -135,6 +135,18 @@ FetchContent_MakeAvailable(JoltPhysics stb filewatch Tracy)
 if(SAGARDO_ENABLE_VK)
     FetchContent_MakeAvailable(VulkanHeaders volk_src)
 endif()
+
+
+
+# ---------- Zlib convenience (you had these; keeping them) ----------
+FetchContent_GetProperties(zlib)
+set(ZLIB_LIBRARY_DEBUG "${zlib_BINARY_DIR}/Debug/${CMAKE_STATIC_LIBRARY_PREFIX}zlibd${CMAKE_STATIC_LIBRARY_SUFFIX}")
+set(ZLIB_LIBRARY_RELEASE "${zlib_BINARY_DIR}/Release/${CMAKE_STATIC_LIBRARY_PREFIX}zlib${CMAKE_STATIC_LIBRARY_SUFFIX}")
+set(ZLIB_LIBRARY_DIST "${zlib_BINARY_DIR}/Dist/${CMAKE_STATIC_LIBRARY_PREFIX}zlib${CMAKE_STATIC_LIBRARY_SUFFIX}")
+set(ZLIB_LIBRARY $<$<CONFIG:Debug>:${ZLIB_LIBRARY_DEBUG}>$<$<CONFIG:Release>:${ZLIB_LIBRARY_RELEASE}>$<$<CONFIG:Dist>:${ZLIB_LIBRARY_DIST}>)
+set(ZLIB_INCLUDE_DIR "${zlib_SOURCE_DIR};${zlib_BINARY_DIR}")
+set(ZLIB_INCLUDE_DIRS "${CMAKE_CURRENT_LIST_DIR}/zlib" "${CMAKE_CURRENT_BINARY_DIR}/zlib")
+find_package(ZLIB REQUIRED)
 
 # === Normalize targets / provide stable aliases ==============================
 # glfw

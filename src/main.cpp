@@ -7,10 +7,9 @@
 #include <iostream>
 #include <string>
 
-#include "Engine/include/SagardoEngine/Application.h"
-#include "Engine/include/SagardoEngine/ComponentUtils.h"
-#include "Engine/include/SagardoEngine/Scene.h"
-#include "Engine/include/SagardoEngine/Application.h"
+#include "SagardoEngine/ComponentUtils.h"
+#include "SagardoEngine/Scene.h"
+#include "SagardoEngine/Application.h"
 
 using namespace SagardoEngine;
 

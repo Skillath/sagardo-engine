@@ -16,7 +16,6 @@ namespace SagardoEngine::IO
         {
             // open files
             fileToRead.open(path.string());
-            
             std::stringstream stream;
             // read file's buffer contents into streams
             stream << fileToRead.rdbuf();
