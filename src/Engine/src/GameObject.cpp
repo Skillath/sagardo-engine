@@ -1,8 +1,7 @@
 #include "SagardoEngine/GameObject.h"
+#include "SagardoEngine/Components.h"
 
 #include <print>
-
-#include "SagardoEngine/Components.h"
 
 namespace SagardoEngine
 {

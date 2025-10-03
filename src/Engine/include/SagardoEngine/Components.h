@@ -46,7 +46,7 @@ namespace SagardoEngine
         [[nodiscard]]
         glm::quat GetRotation() const
         {
-            
+            throw std::runtime_error("Not implemented");
         }
 
         void SetRotation(glm::quat rotation)

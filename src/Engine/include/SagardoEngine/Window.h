@@ -10,6 +10,7 @@ namespace SagardoEngine
     {        
         bool IsFullscreen = false;
         bool IsResizable = true;
+        bool IsVSyncActivated = true;
     };
     
     class Window final
@@ -30,11 +31,16 @@ namespace SagardoEngine
             WindowOptions windowOptions = WindowOptions());
 
         void SetWindowTitle(const std::string_view& title);
+
+        void Resize(unsigned int width, unsigned int height) const;
         
         ~Window();
 
+        GLFWwindow* GetHandler() const;
+
     private:
-        void OnWindowResized(GLFWwindow* window, int width, int height);
+        static void FramebufferSizeThunk(GLFWwindow* win, int width, int height); // non-capturing
+        void OnFramebufferResized(int width, int height);                         // instance handler
     };
 } // SagardoEngine
 

@@ -47,6 +47,7 @@ Scene* SetupScene()
 {
     const auto gameContextScene = new Scene("NewScene");
     const auto camera = gameContextScene->NewGameObject("Camera");
+
     camera->AddComponent<PositionComponent>(
     {
         .X = 0,
@@ -74,7 +75,7 @@ Scene* SetupScene()
 
     for (auto i = -3; i < 2; i++)
     {        
-        const auto& modelGameObject = gameContextScene->NewGameObject(("3D Model{" + std::to_string(i) + "}").c_str());
+        const auto modelGameObject = gameContextScene->NewGameObject(("3D Model{" + std::to_string(i) + "}").c_str());
         modelGameObject->AddComponent<FileLoaderComponent>(
         {
                 .Path = "res/models/backpack/backpack.obj",

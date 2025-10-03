@@ -7,7 +7,9 @@ add_executable(${EDITOR_TARGET}
 target_compile_features(${EDITOR_TARGET} PRIVATE cxx_std_26)
 
 target_link_libraries(${EDITOR_TARGET}
-        PRIVATE SagardoEngine
+        PRIVATE 
+        SagardoEngine
+        
 )
 
 # Copy assets beside the exe

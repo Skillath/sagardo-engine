@@ -17,6 +17,16 @@ namespace SagardoEngine
         _title(title),
         _options(windowOptions)
     {
+        glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 4);
+        glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 3);
+        glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
+
+#ifdef __APPLE__
+        glfwWindowHint(GLFW_OPENGL_FORWARD_COMPAT, GL_TRUE);
+#endif
+        
+        glfwWindowHint(GLFW_OPENGL_DEBUG_CONTEXT, true);  
+        
         _glfwWindow = glfwCreateWindow(
             static_cast<int>(width),
             static_cast<int>(height),
@@ -26,21 +36,29 @@ namespace SagardoEngine
 
         if (_glfwWindow == nullptr)
         {
-            std::println("Failed to create GLFW window");
+            std::print("Failed to create GLFW window");
             glfwTerminate();
             return;
         }
 
+        glfwSwapInterval(_options.IsVSyncActivated);
+
         /* Make the window's context current */
         glfwMakeContextCurrent(_glfwWindow);
-        
-        //glfwSetFramebufferSizeCallback(_glfwWindow, Window::OnWindowResized);
+
+        glfwSetWindowUserPointer(_glfwWindow, this);
+        glfwSetFramebufferSizeCallback(_glfwWindow, &Window::FramebufferSizeThunk);
     }
 
     void Window::SetWindowTitle(const std::string_view& title)
     {
-        _title = title;
-        glfwSetWindowTitle(_glfwWindow, title.data());
+        _title.assign(title);
+        glfwSetWindowTitle(_glfwWindow, _title.c_str());
+    }
+
+    void Window::Resize(const unsigned int width, const unsigned int height) const
+    {
+        glfwSetWindowSize(_glfwWindow, static_cast<int>(width), static_cast<int>(height));
     }
 
     Window::~Window()
@@ -49,10 +67,23 @@ namespace SagardoEngine
         _glfwWindow = nullptr;
     }
 
-    void Window::OnWindowResized(GLFWwindow* window, const int width, const int height)
+    GLFWwindow* Window::GetHandler() const
     {
-        _width = width;
-        _height = height;
+        return _glfwWindow;
+    }
+
+    // --- Callbacks ---
+    void Window::FramebufferSizeThunk(GLFWwindow* win, const int width, const int height)
+    {
+        auto* self = static_cast<Window*>(glfwGetWindowUserPointer(win));
+        self->OnFramebufferResized(width, height);
+    }
+
+    void Window::OnFramebufferResized(const int width, const int height)
+    {
+        _width  = static_cast<unsigned int>(width);
+        _height = static_cast<unsigned int>(height);
         glViewport(0, 0, width, height);
+        std::fprintf(stdout, "Window framebuffer size changed to %dx%d\n", width, height);
     }
 } // SagardoEngine

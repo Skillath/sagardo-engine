@@ -38,24 +38,24 @@ namespace SagardoEngine
         const char* vShaderCode = vertexCode.c_str();
         const char* fShaderCode = fragmentCode.c_str();
         
-        const unsigned int vertex = glCreateShader(GL_VERTEX_SHADER);
+        const u_int32_t vertex = glCreateShader(GL_VERTEX_SHADER);
         glShaderSource(vertex, 1, &vShaderCode, nullptr);
         glCompileShader(vertex);
         CheckCompileErrors(vertex, "VERTEX");
         glAttachShader(_id, vertex);
         // fragment Shader
-        const unsigned int fragment = glCreateShader(GL_FRAGMENT_SHADER);
+        const u_int32_t fragment = glCreateShader(GL_FRAGMENT_SHADER);
         glShaderSource(fragment, 1, &fShaderCode, nullptr);
         glCompileShader(fragment);
         CheckCompileErrors(fragment, "FRAGMENT");
         glAttachShader(_id, fragment);
 
-        unsigned int geometry = 0;
+        u_int32_t geometry = 0;
         if(!geometryPath.empty())
         {
             const char * gShaderCode = geometryCode.c_str();
             geometry = glCreateShader(GL_GEOMETRY_SHADER);
-            glShaderSource(geometry, 1, &gShaderCode, NULL);
+            glShaderSource(geometry, 1, &gShaderCode, nullptr);
             glCompileShader(geometry);
             CheckCompileErrors(geometry, "GEOMETRY");
             glAttachShader(_id, geometry);

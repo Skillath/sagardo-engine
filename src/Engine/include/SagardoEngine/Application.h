@@ -31,7 +31,6 @@ namespace SagardoEngine
         int Run() const;
 
     private:
-        static void OnWindowResized(GLFWwindow* window, int width, int height);
         static void ProcessInput(GLFWwindow *window);
     };
 }

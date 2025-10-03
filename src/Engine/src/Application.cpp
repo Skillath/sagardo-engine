@@ -6,6 +6,7 @@
 
 #include "SagardoEngine/Debug/OpenGlDebug.h"
 #include "SagardoEngine/TimeProvider.h"
+#include "SagardoEngine/Window.h"
 
 namespace SagardoEngine
 {
@@ -21,7 +22,7 @@ namespace SagardoEngine
     {
         if (!glfwInit())
         {
-            std::println("Failed to initialize GLFW!");
+            std::print("Failed to initialize GLFW!");
             std::exit(EXIT_FAILURE);
         }
 
@@ -33,31 +34,18 @@ namespace SagardoEngine
         glfwWindowHint(GLFW_OPENGL_FORWARD_COMPAT, GL_TRUE);
 #endif
         
-        glfwWindowHint(GLFW_OPENGL_DEBUG_CONTEXT, true);  
+        glfwWindowHint(GLFW_OPENGL_DEBUG_CONTEXT, true);
         
-        /* Create a windowed mode window and its OpenGL context */
-        const auto window = glfwCreateWindow(
+        auto window = Window(
             _settings.Width,
             _settings.Height,
-            _settings.Name.c_str(),
-            nullptr,
-            nullptr);
-    
-        if (window == nullptr)
-        {
-            std::println("Failed to create GLFW window");
-            glfwTerminate();
-            return -1;
-        }
+            _settings.Name);
 
         /* Make the window's context current */
-        glfwMakeContextCurrent(window);
-        
-        glfwSetFramebufferSizeCallback(window, OnWindowResized);
 
         if (!gladLoadGL(glfwGetProcAddress))
         {
-            std::println("Failed to initializ GLAD");
+            std::print("Failed to initializ GLAD");
             std::exit(EXIT_FAILURE);
         }
 
@@ -87,8 +75,10 @@ namespace SagardoEngine
         
         _initialScene.Start();
 
+        const auto handler = window.GetHandler();
+        
         /* Loop until the user closes the window */
-        while (!glfwWindowShouldClose(window))
+        while (!glfwWindowShouldClose(handler))
         {
             const double currentTime = TimeProvider::GetTime();
             nbFrames++;
@@ -96,7 +86,7 @@ namespace SagardoEngine
             { // every second
                 const double fps = static_cast<double>(nbFrames) / (currentTime - lastTime);
                 std::string message = _settings.Name + "- FPS: " + std::to_string(static_cast<int>(fps));
-                glfwSetWindowTitle(window, message.c_str());
+                window.SetWindowTitle(message);
                 
                 nbFrames = 0;
                 lastTime = currentTime;
@@ -105,7 +95,7 @@ namespace SagardoEngine
             TimeProvider::UpdateDeltaTime();
             const auto deltaTime = static_cast<float>(TimeProvider::GetDeltaTime());
             
-            ProcessInput(window);
+            ProcessInput(handler);
             
             glClearColor(0.f, 0.f, 0.f, 1.0f);
             
@@ -113,21 +103,13 @@ namespace SagardoEngine
             
             _initialScene.Update(deltaTime);
         
-            glfwSwapBuffers(window);
+            glfwSwapBuffers(handler);
             glfwPollEvents();
         }
         _initialScene.Stop();
         glfwTerminate();
         return 0;
     }
-
-    void Application::OnWindowResized(
-        GLFWwindow* window,
-        const int width,
-        const int height)
-    {
-        glViewport(0, 0, width, height);
-    }  
 
     void Application::ProcessInput(GLFWwindow *window)
     {
