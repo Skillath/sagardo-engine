@@ -3,7 +3,7 @@ set(PLAYER_TARGET SagardoEngine.Player)
 add_executable(${PLAYER_TARGET}
         main.cpp
 )
-target_compile_features(${PLAYER_TARGET} PRIVATE cxx_std_26)
+#target_compile_features(${PLAYER_TARGET} PRIVATE cxx_std_26)
 target_link_libraries(${PLAYER_TARGET} PRIVATE SagardoEngine)
 
 add_custom_command(TARGET ${PLAYER_TARGET} POST_BUILD

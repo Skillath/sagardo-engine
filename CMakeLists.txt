@@ -3,7 +3,7 @@ cmake_minimum_required(VERSION 3.26...3.31.6)
 project(SagardoEngine VERSION 0.0.1 LANGUAGES C CXX)
 
 # ---------- Global ----------
-set(CMAKE_CXX_STANDARD 26)
+set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 # Static libs may be linked into shared/lib later (plugins), keep PIC on
@@ -25,7 +25,7 @@ add_subdirectory(src)                       # engine + apps
 add_executable(${PROJECT_NAME}.Main 
         src/main.cpp)
 
-target_compile_features(${PROJECT_NAME}.Main PRIVATE cxx_std_26)
+#target_compile_features(${PROJECT_NAME}.Main PRIVATE cxx_std_26)
 target_link_libraries(${PROJECT_NAME}.Main PUBLIC ${PROJECT_NAME})
 
 # Copy assets

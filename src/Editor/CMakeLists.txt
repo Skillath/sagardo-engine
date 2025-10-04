@@ -4,7 +4,7 @@ add_executable(${EDITOR_TARGET}
         main.cpp
 )
 
-target_compile_features(${EDITOR_TARGET} PRIVATE cxx_std_26)
+#target_compile_features(${EDITOR_TARGET} PRIVATE cxx_std_26)
 
 target_link_libraries(${EDITOR_TARGET}
         PRIVATE SagardoEngine

@@ -2,6 +2,7 @@ cmake_minimum_required(VERSION 3.26)
 
 include(FetchContent)
 set(FETCHCONTENT_QUIET OFF)
+cmake_policy(SET CMP0077 NEW) # honor CACHE on set(... FORCE)
 
 # === Project-wide switches ====================================================
 # Select OpenGL loader set (matches your pre-generated GLAD trees)
@@ -18,9 +19,12 @@ set(GLFW_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
 # Assimp
 set(ASSIMP_BUILD_TESTS OFF CACHE BOOL "" FORCE)
 set(ASSIMP_INJECT_DEBUG_POSTFIX OFF CACHE BOOL "" FORCE)
+
+# Assimp options that must be set BEFORE bringing in assimp
+set(ASSIMP_BUILD_ASSIMP_TOOLS OFF CACHE BOOL "" FORCE)
 set(ASSIMP_INSTALL OFF CACHE BOOL "" FORCE)
-set(ASSIMP_BUILD_ASSIMP_TOOLS OFF CACHE INTERNAL "" FORCE)
-set(ASSIMP_BUILD_ZLIB OFF CACHE INTERNAL "" FORCE)
+# Use our external zlib (from FetchContent), not Assimp's contrib
+set(ASSIMP_BUILD_ZLIB OFF CACHE BOOL "" FORCE)
 
 # Freetype (lean)
 set(FT_WITH_BROTLI   OFF CACHE BOOL "" FORCE)
@@ -59,6 +63,11 @@ FetchContent_Declare(
         GIT_PROGRESS TRUE)
 
 # zlib first; used by assimp/freetype
+set(ZLIB_BUILD_SHARED OFF CACHE BOOL "" FORCE)
+set(ZLIB_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
+set(ZLIB_BUILD_TESTS OFF CACHE BOOL "" FORCE)
+set(SKIP_INSTALL_ALL ON CACHE BOOL "" FORCE)
+set(SKIP_INSTALL_FILES ON CACHE BOOL "" FORCE)
 FetchContent_Declare(
         zlib
         GIT_REPOSITORY https://github.com/madler/zlib.git
@@ -83,7 +92,7 @@ FetchContent_Declare(
 FetchContent_Declare(
         filewatch
         GIT_REPOSITORY https://github.com/drsnuggles8/filewatch.git
-        GIT_TAG master          # TODO: pin to a commit for reproducibility
+        GIT_TAG master
         GIT_SHALLOW TRUE
         GIT_PROGRESS TRUE)
 
@@ -98,7 +107,7 @@ FetchContent_Declare(
 FetchContent_Declare(
         stb
         GIT_REPOSITORY https://github.com/nothings/stb.git
-        GIT_TAG master          # TODO: pin to a commit for reproducibility
+        GIT_TAG master
         GIT_SHALLOW TRUE
         GIT_PROGRESS TRUE)
 
@@ -130,23 +139,55 @@ endif()
 # === MakeAvailable in safe order =============================================
 FetchContent_MakeAvailable(flecs glm glfw)
 FetchContent_MakeAvailable(zlib)
+
+# ---- Seed FindZLIB / provide target before assimp & freetype ----------------
+# ---- Seed FindZLIB / provide target before assimp & freetype ----------------
+FetchContent_GetProperties(zlib)
+
+# zlib target name varies: prefer static if present
+set(_ZLIB_TGT "zlib")
+if(TARGET zlibstatic)
+    set(_ZLIB_TGT "zlibstatic")
+endif()
+
+# Include dir for headers
+set(ZLIB_INCLUDE_DIR "${zlib_SOURCE_DIR}" CACHE PATH "")
+
+# Multi-config vs single-config handling
+if(CMAKE_CONFIGURATION_TYPES)  # e.g., Visual Studio/MSVC
+    # Per-config library paths (with Debug/Release subdirs)
+    set(ZLIB_LIBRARY_DEBUG
+            "${zlib_BINARY_DIR}/Debug/${CMAKE_STATIC_LIBRARY_PREFIX}${_ZLIB_TGT}d${CMAKE_STATIC_LIBRARY_SUFFIX}"
+            CACHE FILEPATH "")
+    set(ZLIB_LIBRARY_RELEASE
+            "${zlib_BINARY_DIR}/Release/${CMAKE_STATIC_LIBRARY_PREFIX}${_ZLIB_TGT}${CMAKE_STATIC_LIBRARY_SUFFIX}"
+            CACHE FILEPATH "")
+    # Let FindZLIB pick the right one per-config
+else()  # Single-config (Ninja/Makefiles)
+    # Add 'd' postfix in Debug builds only
+    set(_zlib_dbg_postfix "")
+    if(CMAKE_BUILD_TYPE STREQUAL "Debug")
+        set(_zlib_dbg_postfix "d")
+    endif()
+    set(ZLIB_LIBRARY
+            "${zlib_BINARY_DIR}/${CMAKE_STATIC_LIBRARY_PREFIX}${_ZLIB_TGT}${_zlib_dbg_postfix}${CMAKE_STATIC_LIBRARY_SUFFIX}"
+            CACHE FILEPATH "")
+endif()
+
+# Ask CMake to “find” ZLIB using the above hints
+find_package(ZLIB REQUIRED)
+
+# Fallback: provide the imported target if the module didn't make one
+if(NOT TARGET ZLIB::ZLIB)
+    add_library(ZLIB::ZLIB ALIAS ${_ZLIB_TGT})
+endif()
+
+
 FetchContent_MakeAvailable(assimp freetype)
 FetchContent_MakeAvailable(JoltPhysics stb filewatch Tracy)
 if(SAGARDO_ENABLE_VK)
     FetchContent_MakeAvailable(VulkanHeaders volk_src)
 endif()
-
-
-
-# ---------- Zlib convenience (you had these; keeping them) ----------
-FetchContent_GetProperties(zlib)
-set(ZLIB_LIBRARY_DEBUG "${zlib_BINARY_DIR}/Debug/${CMAKE_STATIC_LIBRARY_PREFIX}zlibd${CMAKE_STATIC_LIBRARY_SUFFIX}")
-set(ZLIB_LIBRARY_RELEASE "${zlib_BINARY_DIR}/Release/${CMAKE_STATIC_LIBRARY_PREFIX}zlib${CMAKE_STATIC_LIBRARY_SUFFIX}")
-set(ZLIB_LIBRARY_DIST "${zlib_BINARY_DIR}/Dist/${CMAKE_STATIC_LIBRARY_PREFIX}zlib${CMAKE_STATIC_LIBRARY_SUFFIX}")
-set(ZLIB_LIBRARY $<$<CONFIG:Debug>:${ZLIB_LIBRARY_DEBUG}>$<$<CONFIG:Release>:${ZLIB_LIBRARY_RELEASE}>$<$<CONFIG:Dist>:${ZLIB_LIBRARY_DIST}>)
-set(ZLIB_INCLUDE_DIR "${zlib_SOURCE_DIR};${zlib_BINARY_DIR}")
-set(ZLIB_INCLUDE_DIRS "${CMAKE_CURRENT_LIST_DIR}/zlib" "${CMAKE_CURRENT_BINARY_DIR}/zlib")
-find_package(ZLIB REQUIRED)
 
 # === Normalize targets / provide stable aliases ==============================
 # glfw
@@ -159,16 +200,7 @@ if(TARGET assimp AND NOT TARGET assimp::assimp)
     add_library(assimp::assimp ALIAS assimp)
 endif()
 
-# zlib
-if(NOT TARGET ZLIB::ZLIB)
-    if(TARGET zlib)
-        add_library(ZLIB::ZLIB ALIAS zlib)
-    elseif(TARGET zlibstatic)
-        add_library(ZLIB::ZLIB ALIAS zlibstatic)
-    endif()
-endif()
-
-# glm (prefer glm::glm; also provide plain glm alias)
+# glm
 if(TARGET glm::glm)
     if(NOT TARGET glm)
         add_library(glm INTERFACE)
@@ -226,12 +258,9 @@ else()
     message(STATUS "[deps] GL loader: glad2_gl43 selected")
 endif()
 
-# Create aliases that point to the REAL target (not an alias)
 add_library(glad2 ALIAS ${GLAD_SELECTED_TARGET})
-# add_library(glad::glad ALIAS ${GLAD_SELECTED_TARGET})
 
 # === stb_image implementation TU ============================================
-# Your TU lives at external/stb/stb_image_impl.cpp and includes "stb_image.h".
 add_library(stb_image STATIC
         "${CMAKE_CURRENT_LIST_DIR}/stb/stb_image_impl.cpp"
         "${stb_SOURCE_DIR}/stb_image.h"
@@ -242,24 +271,18 @@ if(UNIX)
 endif()
 
 # === filewatch (header-only) =================================================
-# Adjust path if repo structure differs.
 add_library(FileWatch INTERFACE)
 target_include_directories(FileWatch INTERFACE "${filewatch_SOURCE_DIR}/include")
 
-# --- Tracy client (prefer upstream target if it exists) ----------------------
-# After FetchContent_MakeAvailable(Tracy)
-
+# --- Tracy client ------------------------------------------------------------
 if(TARGET TracyClient)
-    # Upstream already defined it (static lib). Just alias it for stable naming.
     if(NOT TARGET Tracy::Client)
         add_library(Tracy::Client ALIAS TracyClient)
     endif()
     if(UNIX)
-        # Ensure it’s usable in shared consumers if needed
         set_target_properties(TracyClient PROPERTIES POSITION_INDEPENDENT_CODE ON)
     endif()
 else()
-    # Some configurations don’t define a client lib: create a minimal OBJECT lib
     add_library(TracyClient OBJECT "${Tracy_SOURCE_DIR}/public/TracyClient.cpp")
     target_include_directories(TracyClient PUBLIC "${Tracy_SOURCE_DIR}/public")
     if(UNIX)
@@ -267,7 +290,6 @@ else()
     endif()
     add_library(Tracy::Client ALIAS TracyClient)
 endif()
-
 
 # === Vulkan / volk (optional) ================================================
 if(SAGARDO_ENABLE_VK)

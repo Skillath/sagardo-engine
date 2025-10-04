@@ -58,7 +58,7 @@ target_include_directories(${ENGINE_TARGET}
         PUBLIC
         ${CMAKE_CURRENT_SOURCE_DIR}/include)
 
-target_compile_features(${ENGINE_TARGET} PUBLIC cxx_std_26)
+#target_compile_features(${ENGINE_TARGET} PUBLIC cxx_std_26)
 target_compile_definitions(${ENGINE_TARGET} PRIVATE GLFW_INCLUDE_NONE)
 
 # Link third-parties that you actually have now
