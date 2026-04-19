@@ -1,7 +1,6 @@
 #ifndef SAGARDOENGINE_APPLICATION_H
 #define SAGARDOENGINE_APPLICATION_H
 
-
 #include "glad/gl.h"
 #include <GLFW/glfw3.h>
 #include "Scene.h"

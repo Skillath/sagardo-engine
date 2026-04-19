@@ -2,3 +2,8 @@
 /.cache/
 /cmake-build-debug/
 /.idea/
+/[Bb]in/
+
+.idea/
+bin/
+obj/

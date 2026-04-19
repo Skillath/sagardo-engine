@@ -20,7 +20,7 @@ set(ASSIMP_BUILD_TESTS OFF CACHE BOOL "" FORCE)
 set(ASSIMP_INJECT_DEBUG_POSTFIX OFF CACHE BOOL "" FORCE)
 set(ASSIMP_INSTALL OFF CACHE BOOL "" FORCE)
 set(ASSIMP_BUILD_ASSIMP_TOOLS OFF CACHE INTERNAL "" FORCE)
-set(ASSIMP_BUILD_ZLIB OFF CACHE INTERNAL "" FORCE)
+set(ASSIMP_BUILD_ZLIB ON CACHE INTERNAL "" FORCE)
 
 # Freetype (lean)
 set(FT_WITH_BROTLI   OFF CACHE BOOL "" FORCE)
@@ -40,7 +40,7 @@ add_compile_definitions(FLECS_STATIC)
 FetchContent_Declare(
         flecs
         GIT_REPOSITORY https://github.com/SanderMertens/flecs.git
-        GIT_TAG v4.1.0
+        GIT_TAG v4.1.5
         GIT_SHALLOW TRUE
         GIT_PROGRESS TRUE)
 
@@ -54,7 +54,7 @@ FetchContent_Declare(
 FetchContent_Declare(
         glm
         GIT_REPOSITORY https://github.com/g-truc/glm.git
-        GIT_TAG 1.0.1
+        GIT_TAG 1.0.3
         GIT_SHALLOW TRUE
         GIT_PROGRESS TRUE)
 
@@ -62,21 +62,21 @@ FetchContent_Declare(
 FetchContent_Declare(
         zlib
         GIT_REPOSITORY https://github.com/madler/zlib.git
-        GIT_TAG v1.3.1
+        GIT_TAG v1.3.2
         GIT_SHALLOW TRUE
         GIT_PROGRESS TRUE)
 
 FetchContent_Declare(
         assimp
         GIT_REPOSITORY https://github.com/assimp/assimp.git
-        GIT_TAG v6.0.2
+        GIT_TAG v6.0.4
         GIT_SHALLOW TRUE
         GIT_PROGRESS TRUE)
 
 FetchContent_Declare(
         freetype
         GIT_REPOSITORY https://github.com/freetype/freetype.git
-        GIT_TAG VER-2-13-3
+        GIT_TAG VER-2-14-3
         GIT_SHALLOW TRUE
         GIT_PROGRESS TRUE)
 
@@ -90,7 +90,7 @@ FetchContent_Declare(
 FetchContent_Declare(
         JoltPhysics
         GIT_REPOSITORY https://github.com/jrouwe/JoltPhysics
-        GIT_TAG v5.3.0
+        GIT_TAG v5.5.0
         SOURCE_SUBDIR Build
         GIT_SHALLOW TRUE
         GIT_PROGRESS TRUE)
@@ -106,7 +106,7 @@ FetchContent_Declare(
 FetchContent_Declare(
         Tracy
         GIT_REPOSITORY https://github.com/wolfpld/tracy
-        GIT_TAG v0.12.2
+        GIT_TAG v0.13.1
         GIT_SHALLOW TRUE
         GIT_PROGRESS TRUE)
 set(TRACY_ON_DEMAND ON CACHE BOOL "" FORCE)
@@ -116,20 +116,20 @@ if(SAGARDO_ENABLE_VK)
     FetchContent_Declare(
             VulkanHeaders
             GIT_REPOSITORY https://github.com/KhronosGroup/Vulkan-Headers.git
-            GIT_TAG v1.3.296
+            GIT_TAG v1.4.348
             GIT_SHALLOW TRUE
             GIT_PROGRESS TRUE)
     FetchContent_Declare(
             volk_src
             GIT_REPOSITORY https://github.com/zeux/volk.git
-            GIT_TAG v1.3.296
+            GIT_TAG v1.4.304
             GIT_SHALLOW TRUE
             GIT_PROGRESS TRUE)
 endif()
 
 # === MakeAvailable in safe order =============================================
 FetchContent_MakeAvailable(flecs glm glfw)
-FetchContent_MakeAvailable(zlib)
+#FetchContent_MakeAvailable(zlib)
 FetchContent_MakeAvailable(assimp freetype)
 FetchContent_MakeAvailable(JoltPhysics stb filewatch Tracy)
 if(SAGARDO_ENABLE_VK)
@@ -139,14 +139,15 @@ endif()
 
 
 # ---------- Zlib convenience (you had these; keeping them) ----------
-FetchContent_GetProperties(zlib)
-set(ZLIB_LIBRARY_DEBUG "${zlib_BINARY_DIR}/Debug/${CMAKE_STATIC_LIBRARY_PREFIX}zlibd${CMAKE_STATIC_LIBRARY_SUFFIX}")
-set(ZLIB_LIBRARY_RELEASE "${zlib_BINARY_DIR}/Release/${CMAKE_STATIC_LIBRARY_PREFIX}zlib${CMAKE_STATIC_LIBRARY_SUFFIX}")
-set(ZLIB_LIBRARY_DIST "${zlib_BINARY_DIR}/Dist/${CMAKE_STATIC_LIBRARY_PREFIX}zlib${CMAKE_STATIC_LIBRARY_SUFFIX}")
-set(ZLIB_LIBRARY $<$<CONFIG:Debug>:${ZLIB_LIBRARY_DEBUG}>$<$<CONFIG:Release>:${ZLIB_LIBRARY_RELEASE}>$<$<CONFIG:Dist>:${ZLIB_LIBRARY_DIST}>)
-set(ZLIB_INCLUDE_DIR "${zlib_SOURCE_DIR};${zlib_BINARY_DIR}")
-set(ZLIB_INCLUDE_DIRS "${CMAKE_CURRENT_LIST_DIR}/zlib" "${CMAKE_CURRENT_BINARY_DIR}/zlib")
-find_package(ZLIB REQUIRED)
+#FetchContent_GetProperties(zlib)
+#set(ZLIB_LIBRARY_DEBUG "${zlib_BINARY_DIR}/Debug/${CMAKE_STATIC_LIBRARY_PREFIX}zlibd${CMAKE_STATIC_LIBRARY_SUFFIX}")
+#set(ZLIB_LIBRARY_RELEASE "${zlib_BINARY_DIR}/Release/${CMAKE_STATIC_LIBRARY_PREFIX}zlib${CMAKE_STATIC_LIBRARY_SUFFIX}")
+#set(ZLIB_LIBRARY_DIST "${zlib_BINARY_DIR}/Dist/${CMAKE_STATIC_LIBRARY_PREFIX}zlib${CMAKE_STATIC_LIBRARY_SUFFIX}")
+#set(ZLIB_LIBRARY $<$<CONFIG:Debug>:${ZLIB_LIBRARY_DEBUG}>$<$<CONFIG:Release>:${ZLIB_LIBRARY_RELEASE}>$<$<CONFIG:Dist>:${ZLIB_LIBRARY_DIST}>)
+#set(ZLIB_INCLUDE_DIR "${zlib_SOURCE_DIR};${zlib_BINARY_DIR}")
+#set(ZLIB_INCLUDE_DIRS "${CMAKE_CURRENT_LIST_DIR}/zlib" "${CMAKE_CURRENT_BINARY_DIR}/zlib")
+#find_package(ZLIB REQUIRED)
+
 
 # === Normalize targets / provide stable aliases ==============================
 # glfw

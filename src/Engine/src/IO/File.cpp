@@ -29,7 +29,7 @@ namespace SagardoEngine::IO
         catch (std::ifstream::failure& e)
         {
             std::cerr << "ERROR::SHADER::FILE_NOT_SUCCESSFULLY_READ: " << e.what() << std::endl;
-            throw e;
+            throw;
         }
         
         return data;  

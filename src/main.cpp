@@ -15,7 +15,7 @@ using namespace SagardoEngine;
 
 Scene* SetupScene();
 
-int main(void)
+int main()
 {
     const ApplicationSettings settings
     {
