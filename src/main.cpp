@@ -9,7 +9,7 @@
 
 #include "SagardoEngine/ComponentUtils.h"
 #include "SagardoEngine/Scene.h"
-#include "SagardoEngine/Application.h"
+#include "SagardoEngine/StandaloneApplication.h"
 
 using namespace SagardoEngine;
 
@@ -25,12 +25,12 @@ int main()
     };
 
     const auto scene = SetupScene();
-    const Application app(settings, *scene);
+    const StandaloneApplication app(settings, *scene);
     
     int result = 0;
     try
     {
-        result = app.Run();
+        result = const_cast<StandaloneApplication&>(app).Run();
     }
     catch(const std::exception& e)
     {

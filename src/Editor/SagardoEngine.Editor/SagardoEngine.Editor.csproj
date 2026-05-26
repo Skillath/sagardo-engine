@@ -10,6 +10,9 @@
     <ItemGroup>
         <Folder Include="Models\"/>
         <AvaloniaResource Include="Assets\**"/>
+        <None Include="../../../build/bin/debug/libSagardoEngine.Interop.so" Link="libSagardoEngine.Interop.so" Condition="Exists('../../../build/bin/debug/libSagardoEngine.Interop.so')">
+            <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+        </None>
     </ItemGroup>
 
     <ItemGroup>

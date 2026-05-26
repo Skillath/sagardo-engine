@@ -6,34 +6,40 @@ add_library(${ENGINE_TARGET} STATIC
         src/Scene.cpp
         src/ComponentUtils.cpp
         src/RendererSystem.cpp
-        src/RendererSystem.h
         src/ModelUnloaderSystem.cpp
-        src/ModelUnloaderSystem.h
         src/RendererInitializerSystem.cpp
-        src/RendererInitializerSystem.h
-        src/Application.cpp
+        src/StandaloneApplication.cpp
+        src/HostedApplication.cpp
         src/Shader.cpp
         src/TimeProvider.cpp
         src/IO/File.cpp
         src/Physics/PhysicsEngineInitializerSystem.cpp
-        src/Physics/PhysicsEngineInitializerSystem.h
         src/GlTextureLoader.cpp
         src/GlmUtils.cpp
         src/CameraUpdateSystem.cpp
-        src/CameraUpdateSystem.h
         src/Mesh.cpp
         src/Model.cpp
         src/Debug/OpenGlDebug.cpp
         src/Window.cpp
+        src/OffscreenRenderTarget.cpp
         src/ECS/Entity.cpp
         src/ECS/World.cpp
+        include/SagardoEngine/CameraUpdateSystem.h
+        include/SagardoEngine/RendererSystem.h
+        include/SagardoEngine/RendererInitializerSystem.h
+        include/SagardoEngine/ModelUnloaderSystem.h
+        include/SagardoEngine/Physics/PhysicsEngineInitializerSystem.h
         include/SagardoEngine/Components.h
         include/SagardoEngine/IUpdatable.h
         include/SagardoEngine/IStartable.h
         include/SagardoEngine/IStopable.h
         include/SagardoEngine/IRenderPipeline.h
         include/SagardoEngine/ComponentUtils.h
-        include/SagardoEngine/Application.h
+        include/SagardoEngine/IApplication.h
+        include/SagardoEngine/IRenderTarget.h
+        include/SagardoEngine/StandaloneApplication.h
+        include/SagardoEngine/HostedApplication.h
+        include/SagardoEngine/OffscreenRenderTarget.h
         include/SagardoEngine/Shader.h
         include/SagardoEngine/TimeProvider.h
         include/SagardoEngine/IO/File.h
@@ -67,6 +73,7 @@ target_link_libraries(${ENGINE_TARGET}
         glm
         glad2
         flecs::flecs_static
+        EGL
         PRIVATE
         glfw
         Jolt

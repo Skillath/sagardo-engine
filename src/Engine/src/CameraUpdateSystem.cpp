@@ -1,5 +1,4 @@
-#include "CameraUpdateSystem.h"
-
+#include "SagardoEngine/CameraUpdateSystem.h"
 #include "SagardoEngine/Components.h"
 #include "SagardoEngine/ComponentUtils.h"
 

@@ -67,6 +67,26 @@ namespace SagardoEngine
         _glfwWindow = nullptr;
     }
 
+    void Window::Bind()
+    {
+        glfwMakeContextCurrent(_glfwWindow);
+    }
+
+    void Window::Unbind()
+    {
+        glfwMakeContextCurrent(nullptr);
+    }
+
+    void Window::SwapBuffers()
+    {
+        glfwSwapBuffers(_glfwWindow);
+    }
+
+    void Window::SetTitle(const std::string_view title)
+    {
+        SetWindowTitle(title);
+    }
+
     GLFWwindow* Window::GetHandler() const
     {
         return _glfwWindow;

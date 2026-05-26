@@ -1,4 +1,4 @@
-#include "SagardoEngine/Application.h"
+#include "SagardoEngine/StandaloneApplication.h"
 
 #include <print>
 #include <format>
@@ -10,7 +10,7 @@
 
 namespace SagardoEngine
 {
-    Application::Application(
+    StandaloneApplication::StandaloneApplication(
         ApplicationSettings settings,
         Scene& initialScene) :
             _settings(std::move(settings)),
@@ -18,7 +18,7 @@ namespace SagardoEngine
     {
     }
 
-    int Application::Run() const
+    int StandaloneApplication::Run()
     {
         if (!glfwInit())
         {
@@ -111,7 +111,12 @@ namespace SagardoEngine
         return 0;
     }
 
-    void Application::ProcessInput(GLFWwindow *window)
+    void StandaloneApplication::Tick(float deltaTime)
+    {
+        _initialScene.Update(deltaTime);
+    }
+
+    void StandaloneApplication::ProcessInput(GLFWwindow *window)
     {
         if(glfwGetKey(window, GLFW_KEY_ESCAPE) == GLFW_PRESS)
         {

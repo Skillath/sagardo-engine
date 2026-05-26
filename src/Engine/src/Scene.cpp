@@ -2,11 +2,11 @@
 
 #include "SagardoEngine/Scene.h"
 
-#include "CameraUpdateSystem.h"
+#include "SagardoEngine/CameraUpdateSystem.h"
 #include "SagardoEngine/Components.h"
-#include "ModelUnloaderSystem.h"
-#include "RendererSystem.h"
-#include "RendererInitializerSystem.h"
+#include "SagardoEngine/ModelUnloaderSystem.h"
+#include "SagardoEngine/RendererSystem.h"
+#include "SagardoEngine/RendererInitializerSystem.h"
 
 namespace SagardoEngine
 {

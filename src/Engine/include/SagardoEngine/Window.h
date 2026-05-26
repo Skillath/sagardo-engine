@@ -3,6 +3,7 @@
 
 #include <string>
 #include <GLFW/glfw3.h>
+#include "IRenderTarget.h"
 
 namespace SagardoEngine
 {
@@ -13,7 +14,7 @@ namespace SagardoEngine
         bool IsVSyncActivated = true;
     };
     
-    class Window final
+    class Window final : public IRenderTarget
     {
     private:
         unsigned int _width;
@@ -34,7 +35,14 @@ namespace SagardoEngine
 
         void Resize(unsigned int width, unsigned int height) const;
         
-        ~Window();
+        ~Window() override;
+
+        void Bind() override;
+        void Unbind() override;
+        void SwapBuffers() override;
+        [[nodiscard]] unsigned int GetWidth() const override { return _width; }
+        [[nodiscard]] unsigned int GetHeight() const override { return _height; }
+        void SetTitle(std::string_view title) override;
 
         GLFWwindow* GetHandler() const;
 

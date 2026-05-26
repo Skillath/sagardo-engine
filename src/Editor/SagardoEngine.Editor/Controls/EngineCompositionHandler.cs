@@ -8,25 +8,40 @@ namespace SagardoEngine.Editor.Controls;
 
 public sealed class EngineCompositionHandler : CompositionCustomVisualHandler
 {
+    private readonly Compositor _compositor;
     private ICompositionImportedGpuImage? _currentImage;
+    private int _lastWidth, _lastHeight;
+
+    public EngineCompositionHandler(Compositor compositor)
+    {
+        _compositor = compositor;
+    }
 
     public override void OnRender(ImmediateDrawingContext context)
     {
         if (_currentImage != null)
         {
-            // Blit the engine's texture into the UI
+            // Try 3 arguments: image, opacity, destRect
             context.DrawBitmap(_currentImage, 1.0, 
-                new Rect(0, 0, _currentImage.Size.Width, _currentImage.Size.Height), 
-                new Rect(0, 0, Width, Height));
+                new Rect(0, 0, EffectiveSize.X, EffectiveSize.Y));
         }
     }
 
-    public void SetFrame(int fd, int width, int height)
+    public override void OnMessage(object message)
     {
-        var interop = GetCompositor().TryGetCompositionGpuInterop();
+        if (message is EngineFrameMessage frame)
+        {
+            _lastWidth = frame.Width;
+            _lastHeight = frame.Height;
+            SetFrame(frame.Fd, frame.Width, frame.Height);
+        }
+    }
+
+    private void SetFrame(int fd, int width, int height)
+    {
+        var interop = _compositor.TryGetCompositionGpuInterop().GetAwaiter().GetResult();
         if (interop == null) return;
 
-        // "LinuxDmaBuf" is the critical identifier for Linux GPU sharing
         var handle = new PlatformHandle((IntPtr)fd, "LinuxDmaBuf");
         var props = new PlatformGraphicsExternalImageProperties {
             Width = width, 
@@ -36,5 +51,10 @@ public sealed class EngineCompositionHandler : CompositionCustomVisualHandler
 
         _currentImage = interop.ImportImage(handle, props);
         RegisterForNextAnimationFrameUpdate();
+    }
+
+    public override void OnAnimationFrameUpdate()
+    {
+        Invalidate();
     }
 }
