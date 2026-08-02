@@ -41,14 +41,14 @@ add_compile_definitions(FLECS_STATIC)
 FetchContent_Declare(
         flecs
         GIT_REPOSITORY https://github.com/SanderMertens/flecs.git
-        GIT_TAG v4.1.5
+        GIT_TAG v4.1.6
         GIT_SHALLOW TRUE
         GIT_PROGRESS TRUE)
 
 FetchContent_Declare(
         glfw
         GIT_REPOSITORY https://github.com/glfw/glfw.git
-        GIT_TAG 3.4
+        GIT_TAG 3.5.1
         GIT_SHALLOW TRUE
         GIT_PROGRESS TRUE)
 
@@ -84,22 +84,29 @@ FetchContent_Declare(
 FetchContent_Declare(
         filewatch
         GIT_REPOSITORY https://github.com/drsnuggles8/filewatch.git
-        GIT_TAG master          # TODO: pin to a commit for reproducibility
+        GIT_TAG 2b24bd3bd513f7a6c9c9c566858a48a6124ad5af
         GIT_SHALLOW TRUE
         GIT_PROGRESS TRUE)
 
 FetchContent_Declare(
         JoltPhysics
         GIT_REPOSITORY https://github.com/jrouwe/JoltPhysics
-        GIT_TAG v5.5.0
+        GIT_TAG v5.6.0
         SOURCE_SUBDIR Build
         GIT_SHALLOW TRUE
         GIT_PROGRESS TRUE)
 
+# Jolt is used for CPU physics only; disable GPU compute backends so the build
+# doesn't require the dxc HLSL compiler (Jolt compiles .spv/.dxil/.metallib shaders otherwise).
+set(JPH_USE_DX12 OFF CACHE BOOL "" FORCE)
+set(JPH_USE_VK OFF CACHE BOOL "" FORCE)
+set(JPH_USE_MTL OFF CACHE BOOL "" FORCE)
+set(JPH_USE_CPU_COMPUTE ON CACHE BOOL "" FORCE)
+
 FetchContent_Declare(
         stb
         GIT_REPOSITORY https://github.com/nothings/stb.git
-        GIT_TAG master          # TODO: pin to a commit for reproducibility
+        GIT_TAG 2c980bb59875b0d32144a71867fbdebb2f77cd20
         GIT_SHALLOW TRUE
         GIT_PROGRESS TRUE)
 
@@ -117,13 +124,13 @@ if(SAGARDO_ENABLE_VK)
     FetchContent_Declare(
             VulkanHeaders
             GIT_REPOSITORY https://github.com/KhronosGroup/Vulkan-Headers.git
-            GIT_TAG v1.4.348
+            GIT_TAG vulkan-sdk-1.4.357.0
             GIT_SHALLOW TRUE
             GIT_PROGRESS TRUE)
     FetchContent_Declare(
             volk_src
             GIT_REPOSITORY https://github.com/zeux/volk.git
-            GIT_TAG v1.4.304
+            GIT_TAG vulkan-sdk-1.4.357.0
             GIT_SHALLOW TRUE
             GIT_PROGRESS TRUE)
 endif()

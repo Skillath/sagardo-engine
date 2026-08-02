@@ -34,6 +34,6 @@ namespace SagardoEngine
                     })
                     .remove<FileLoaderComponent>();
             })
-            .run(deltaTime);
+            .run(deltaTime, nullptr);
     }
 }

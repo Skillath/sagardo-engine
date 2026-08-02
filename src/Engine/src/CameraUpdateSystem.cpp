@@ -44,6 +44,6 @@ namespace SagardoEngine
                     .Viewport = viewPort,
                 });
             })
-            .run(deltaTime);
+            .run(deltaTime, nullptr);
     }
 } 

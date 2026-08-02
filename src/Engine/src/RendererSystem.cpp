@@ -37,9 +37,7 @@ namespace SagardoEngine
                     rotation.Y = result.y;
                     rotation.Z = result.z;
                 })
-            .run(deltaTime);
-        
-        
+            .run(deltaTime, nullptr);
         world
             .system<
                 const PositionComponent,
@@ -78,6 +76,6 @@ namespace SagardoEngine
 
                 model.LoadedModel->Draw(shaderProgram);
             })
-            .run(deltaTime);
+            .run(deltaTime, nullptr);
     }
 }

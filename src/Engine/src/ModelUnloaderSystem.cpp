@@ -32,6 +32,6 @@ namespace SagardoEngine
                         .remove<ShaderComponent>()
                         .remove<TextureComponent>();
                 })
-            .run(deltaTime);
+            .run(deltaTime, nullptr);
     }
 }
